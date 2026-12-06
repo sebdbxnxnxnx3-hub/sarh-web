@@ -41,11 +41,18 @@ html,body{margin:0;height:100%;font-family:-apple-system,Segoe UI,Roboto,Tahoma,
 #hold{width:130px;height:130px;border-radius:50%;border:0;background:#00A884;color:#fff;font-size:17px;font-weight:700;touch-action:none;-webkit-user-select:none;user-select:none}
 #hold.rec{background:#c0392b;transform:scale(1.1)}
 #end{margin-top:18px;background:#c0392b;color:#fff;border:0;border-radius:30px;padding:12px 34px;font-size:16px}
+.row.room{background:#e3f6ec;border-bottom:2px solid #00A884}.row.room .n{color:#075E54;font-size:17px}.row.room .av{box-shadow:0 0 0 3px #00A88444}
+#board{display:none;z-index:22;background:#f0f2f5}#board .bd{flex:1;overflow-y:auto;padding:10px}
+.bn{background:#fff3cd;color:#664d03;font-size:12px;padding:6px 10px;text-align:center}
+.card{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.12)}.card h3{margin:0 0 6px;font-size:14px;color:#075E54}
+.kv{display:flex;justify-content:space-between;font-size:14px;padding:3px 0;border-bottom:1px solid #f0f2f5}.li{font-size:13px;padding:4px 0;border-bottom:1px solid #f0f2f5;white-space:pre-wrap}
+#board iframe{width:100%;height:46vh;border:1px solid #ddd;border-radius:8px;background:#fff}
 </style></head><body><div id="app">
 <div class="scr" id="home"><div class="top"><h1>صرح الويب</h1><span class="sub">موظفوك</span></div><div id="list"></div></div>
-<div class="scr" id="chat"><div class="top"><button class="ib" id="back">&#8594;</button><div class="av" id="hav"></div><div class="ttl"><div class="nm" id="hnm"></div><div class="sub" id="hsb"></div></div><button class="ib" id="callb">&#128222;</button></div>
+<div class="scr" id="chat"><div class="top"><button class="ib" id="back">&#8594;</button><div class="av" id="hav"></div><div class="ttl"><div class="nm" id="hnm"></div><div class="sub" id="hsb"></div></div><button class="ib" id="scrb" style="font-size:14px;border-radius:18px;padding:6px 10px">&#128421; شاشة</button><button class="ib" id="callb">&#128222;</button></div>
 <div id="msgs"></div><div id="st"></div>
 <div id="bar"><label class="fl">&#127897;<input id="fi" type="file" accept="audio/*" capture style="display:none"></label><textarea id="t" rows="1" placeholder="اكتب رسالة"></textarea><button class="rb" id="rb">&#127908;</button></div></div>
+<div class="scr" id="board"><div class="top"><button class="ib" id="bclose">&#8594;</button><div class="ttl"><div class="nm" id="bnm"></div><div class="sub">لوحة مباشرة</div></div></div><div class="bn">لوحة عرض مباشرة تتحدث كل 15 ثانية، مو مشاركة شاشة حقيقية ولا لقطات شاشة</div><div class="bd"><div id="bdyn"></div><div class="card"><h3>معاينة الموقع</h3><div id="fr"></div></div></div></div>
 <div class="scr" id="call"><div><div class="av big" id="cav"></div><div class="cn" id="cnm"></div><div class="cs" id="cst">اضغط باستمرار على الزر وتكلم</div></div><div class="cr" id="crp"></div><div><button id="hold">اضغط وتكلم</button><br><label style="display:inline-block;margin-top:12px;font-size:14px;opacity:.9">&#127897; أو سجّل من الهاتف<input id="cfi" type="file" accept="audio/*" capture style="display:none"></label><br><button id="end">إنهاء المكالمة</button></div></div>
 </div>
 <script>
@@ -60,17 +67,18 @@ try{var lc=JSON.parse(LS.getItem('chats_local')||'{}');Object.keys(lc).forEach(f
 var $=function(i){return document.getElementById(i);};
 var cur=null,busy=false,q=[],playing=false,inCall=false,saveT=null,curAudio=null;
 function dept(k){if(k==='room')return 'room';for(var i=0;i<E.length;i++)if(E[i][0]===k)return E[i][2];return 'manager';}
-function nameOf(k){return k==='room'?'صرح الويب - كل الموظفين':NM[k];}
+function nameOf(k){return k==='room'?'الغرفة - كل الموظفين':NM[k];}
 function mkAv(el,k){el.style.background=COL[dept(k)];el.textContent=k==='room'?'👥':NM[k].charAt(0);}
 function last(k){var a=chats[k]||[];return a.length?a[a.length-1]:null;}
 function hhmm(t){var d=new Date(t||Date.now());return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
-function persist(c){var h=(chats[c]||[]).slice(-50).map(function(m){return {r:m.r,t:m.t,w:m.w,k:m.k,v:m.v,ts:m.ts};});chats[c]=chats[c].slice(-50);
-try{LS.setItem('chats_local',JSON.stringify(Object.keys(chats).reduce(function(o,x){o[x]=(chats[x]||[]).slice(-30).map(function(m){return {r:m.r,t:m.t,w:m.w,k:m.k,v:m.v,ts:m.ts};});return o;},{})));}catch(x){}
+function persist(c){var h=(chats[c]||[]).slice(-50).map(function(m){return {r:m.r,t:m.t,w:m.w,k:m.k,v:m.v,i:m.i,ts:m.ts};});chats[c]=chats[c].slice(-50);
+try{LS.setItem('chats_local',JSON.stringify(Object.keys(chats).reduce(function(o,x){o[x]=(chats[x]||[]).slice(-30).map(function(m){return {r:m.r,t:m.t,w:m.w,k:m.k,v:m.v,i:m.i,ts:m.ts};});return o;},{})));}catch(x){}
 clearTimeout(saveT);saveT=setTimeout(function(){fetch(BASE+'/webhook/chat-save?k='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({c:c,h:h})}).catch(function(){});},700);}
-function row(k,sub){var d=document.createElement('div');d.className='row';var a=document.createElement('div');a.className='av';mkAv(a,k);var m=document.createElement('div');m.className='mid';var n=document.createElement('div');n.className='n';n.textContent=nameOf(k);var p=document.createElement('div');p.className='p';var l=last(k);p.textContent=l?((l.v?'🎤 ':'')+(l.t||'')):sub;var tm=document.createElement('div');tm.className='tm';tm.textContent=l&&l.ts?hhmm(l.ts):'';m.appendChild(n);m.appendChild(p);d.appendChild(a);d.appendChild(m);d.appendChild(tm);d.onclick=function(){openChat(k);};return d;}
+function row(k,sub){var d=document.createElement('div');d.className='row'+(k==='room'?' room':'');var a=document.createElement('div');a.className='av';mkAv(a,k);var m=document.createElement('div');m.className='mid';var n=document.createElement('div');n.className='n';n.textContent=nameOf(k);var p=document.createElement('div');p.className='p';var l=last(k);p.textContent=l?((l.v?'🎤 ':'')+(l.t||'')):sub;var tm=document.createElement('div');tm.className='tm';tm.textContent=l&&l.ts?hhmm(l.ts):'';m.appendChild(n);m.appendChild(p);d.appendChild(a);d.appendChild(m);d.appendChild(tm);d.onclick=function(){openChat(k);};return d;}
 function renderList(){var L=$('list');L.innerHTML='';L.appendChild(row('room','كل الموظفين في مكان واحد'));var ld='';E.forEach(function(e){if(e[2]!==ld){ld=e[2];var s=document.createElement('div');s.className='sec';s.textContent=e[3];L.appendChild(s);}L.appendChild(row(e[0],'موظف ذكاء اصطناعي'));});}
 function bubble(m){var d=document.createElement('div');d.className='b '+(m.r==='u'?'u':'o');if(m.w&&m.r!=='u'){var w=document.createElement('div');w.className='who';w.textContent=m.w;d.appendChild(w);}
 if(m.a||m.v){var v=document.createElement('div');v.className='vn';var b=document.createElement('button');b.className='pl';b.textContent='▶';b.onclick=function(){if(m.a)playOne(m.a);};if(!m.a){b.style.opacity='.35';}var wv=document.createElement('div');wv.className='wv';v.appendChild(b);v.appendChild(wv);d.appendChild(v);if(m.t){var tr=document.createElement('div');tr.className='tr';tr.textContent=m.t;d.appendChild(tr);}}else{var t=document.createElement('div');t.textContent=m.t;d.appendChild(t);}
+if(m.i){var im=document.createElement('img');im.src=m.i;im.style.cssText='width:100%;max-width:300px;border-radius:8px;margin-top:6px;display:block;background:#eee;min-height:90px';im.onclick=function(){window.open(m.i,'_blank');};d.appendChild(im);}
 var ts=document.createElement('div');ts.className='ts';ts.textContent=hhmm(m.ts);d.appendChild(ts);$('msgs').appendChild(d);$('msgs').scrollTop=$('msgs').scrollHeight;return d;}
 function draw(){$('msgs').innerHTML='';(chats[cur]||[]).forEach(bubble);}
 function openChat(k){cur=k;q=[];mkAv($('hav'),k);$('hnm').textContent=nameOf(k);$('hsb').textContent=k==='room'?'المديرة + 20 موظف':'موظف ذكاء اصطناعي · '+E.filter(function(e){return e[0]===k;})[0][3];$('home').style.display='none';$('chat').style.display='flex';draw();$('callb').style.display=k==='room'?'none':'block';}
@@ -94,7 +102,10 @@ if(!body.audio){push(c,{r:'u',t:body.msg});if(cur===c)draw();}
 return call(b2).then(function(j){var a=(j&&j.reply)||'ما وصلني رد، جرب مرة ثانية';if(body.audio){var um=push(c,{r:'u',t:(j&&j.heard)||'(ما سمعت شي واضح)',v:true});um.a=body.audio;}
 var m=push(c,{r:'b',t:a,k:c,w:NM[c]});onReply(c,m,j);if(hooks.reply)hooks.reply(a,j);}).catch(function(){var m=push(c,{r:'b',t:'صار خطأ بالاتصال، جرب مرة ثانية',k:c,w:NM[c]});if(cur===c)draw();if(hooks.reply)hooks.reply('صار خطأ بالاتصال');}).then(function(){$('st').textContent='';});}
 function sendBody(body,hooks){if(busy)return;busy=true;deliver(cur,body,hooks).then(function(){busy=false;},function(){busy=false;});}
-function sendText(){var x=$('t').value.trim();if(!x||busy)return;$('t').value='';upd();sendBody({msg:x});}
+var OPEN=/^\s*(?:افتح|إفتح|روح(?:\s+على|\s+ل)?|زر|شوف|go\s+to|open)\s+(?:لي\s+)?(?:موقع\s+|صفحة\s+)?(\S+)/i;
+function openUrl(x,u){var c=cur,emp=c==='room'?'default':c;busy=true;push(c,{r:'u',t:x});draw();$('st').textContent=nameOf(emp)+' يفتح الموقع...';
+return fetch(BASE+'/webhook/browse?k='+encodeURIComponent(K)+'&emp='+encodeURIComponent(emp)+'&url='+encodeURIComponent(u)).then(function(r){return r.json();}).then(function(j){var t;if(j&&j.ok){t='فتحت الموقع: '+j.host+'\nالعنوان: '+(j.title||'ما في عنوان')+(j.desc?'\nالوصف: '+j.desc:'')+((j.heads&&j.heads.length)?'\nأبرز العناوين: '+j.heads.join(' | '):'');push(c,{r:'b',t:t,i:j.shot,k:emp,w:NM[emp]});}else{push(c,{r:'b',t:'ما قدرت أفتح هذا الموقع (لازم صفحة عامة وعنوان صحيح، بدون تسجيل دخول)',k:emp,w:NM[emp]});}if(cur===c)draw();$('st').textContent='';}).catch(function(){push(c,{r:'b',t:'صار خطأ بالاتصال',k:emp,w:NM[emp]});if(cur===c)draw();$('st').textContent='';}).then(function(){busy=false;});}
+function sendText(){var x=$('t').value.trim();if(!x||busy)return;$('t').value='';upd();var mm=x.match(OPEN);if(mm&&(mm[1].indexOf('.')>0||/^https?:/i.test(mm[1]))){openUrl(x,mm[1]);return;}sendBody({msg:x});}
 function upd(){}
 $('t').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendText();}});
 // recording
@@ -114,6 +125,22 @@ function callAudio(b64,mime){$('cst').textContent='جاري الرد...';sendBod
 holdBind($('hold'),callAudio);fileBind($('cfi'),callAudio);
 $('callb').onclick=function(){if(!cur||cur==='room')return;inCall=true;mkAv($('cav'),cur);$('cnm').textContent=nameOf(cur);$('crp').textContent='';$('cst').textContent='اضغط باستمرار على الزر وتكلم';$('call').style.display='flex';};
 $('end').onclick=function(){inCall=false;stopAudio();q=[];$('call').style.display='none';draw();};
+
+var bT=null,bData=null,bFrame=false;
+function esc(x){return String(x==null?'':x).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+var ST={sent:'انرسل',queued:'بالانتظار',sending:'قيد الإرسال',failed:'فشل',no_wa:'بدون واتساب'};
+function drawBoard(){var k=cur;if(!k||$('board').style.display!=='flex')return;var h='';
+var d=bData;var nowc='جاهز، ما في مهمة جارية الحين';if(d&&d.acts&&d.acts.length&&d.age!=null&&d.age<120)nowc=d.acts[0].txt.split('||')[0];
+h+='<div class="card"><h3>الآن</h3><div style="font-size:15px">'+(d?esc(nowc):'جاري التحميل...')+'</div></div>';
+var arr=(chats[k]||[]).filter(function(m){return m.r!=='u';}).slice(-4).reverse();
+h+='<div class="card"><h3>آخر ما أنتجه</h3>'+(arr.length?arr.map(function(m){return '<div class="li">'+(m.w?'<b>'+esc(m.w)+':</b> ':'')+esc((m.t||'').slice(0,220))+'</div>';}).join(''):'<div class="li">ما في شغل بعد. اكتب له مهمة.</div>')+'</div>';
+if(d){h+='<div class="card"><h3>آخر الخطوات (حقيقية من النظام)</h3>'+((d.acts||[]).map(function(a){return '<div class="li">'+esc(a.t)+' · '+((k==='room'||k==='default')&&NM[a.emp]?'<b>'+esc(NM[a.emp])+'</b> · ':'')+esc(a.txt.split('||')[0])+(a.txt.split('||')[1]?'<br><img src="'+esc(a.txt.split('||')[1])+'" style="width:100%;max-width:300px;border-radius:6px;margin-top:4px">':'')+'</div>';}).join('')||'<div class="li">ما في خطوات مسجلة بعد</div>')+'</div>';h+='<div class="card"><h3>حالة اليوم</h3><div class="kv"><span>إرسال العملاء</span><b>'+(d.en==='on'?'شغال':'موقوف')+'</b></div><div class="kv"><span>أُرسل اليوم</span><b>'+d.today+' / '+d.cap+'</b></div><div class="kv"><span>بالانتظار</span><b>'+d.queued+'</b></div><div class="kv"><span>ردود العملاء</span><b>'+d.replied+'</b></div><div class="kv"><span>إجمالي المرسل</span><b>'+d.total+'</b></div></div>';
+var dp=dept(k);if(dp==='research'||dp==='manager'||dp==='room'||dp==='marketing'){h+='<div class="card"><h3>آخر العملاء</h3>'+((d.recent||[]).map(function(r){return '<div class="li">'+esc(r.name)+' · '+esc(ST[r.status]||r.status)+' · '+esc(r.t)+'</div>';}).join('')||'<div class="li">لا شي</div>')+'</div>';}}
+else h+='<div class="card"><div class="li">جاري تحميل الحالة...</div></div>';
+$('bdyn').innerHTML=h;if(!$('fr').firstChild){var f=document.createElement('iframe');f.src='https://sebdbxnxnxnx3-hub.github.io/sarh-web/';$('fr').appendChild(f);}}
+function pullBoard(){fetch(BASE+'/webhook/board?k='+encodeURIComponent(K)+'&emp='+encodeURIComponent(cur||'')).then(function(r){return r.json();}).then(function(j){if(j&&j.cap!==undefined){bData=j;drawBoard();}}).catch(function(){});}
+$('scrb').onclick=function(){if(!cur)return;$('bnm').textContent=nameOf(cur);$('board').style.display='flex';bData=null;drawBoard();pullBoard();clearInterval(bT);bT=setInterval(pullBoard,15000);};
+$('bclose').onclick=function(){$('board').style.display='none';clearInterval(bT);};
 renderList();
 fetch(BASE+'/webhook/chat?json=1&k='+encodeURIComponent(K)).then(function(r){return r.json();}).then(function(H){Object.keys(H||{}).forEach(function(c){var v=H[c];try{var a=typeof v==='string'?JSON.parse(v):v;if(!(chats[c]&&chats[c].length>a.length))chats[c]=a;}catch(e){}});renderList();}).catch(function(){});
 </script></body></html>
