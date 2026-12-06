@@ -10,17 +10,25 @@ input,textarea{width:100%;padding:8px;border:1px solid #cfd6dd;border-radius:8px
 button{padding:9px 14px;border:0;border-radius:8px;background:#075E54;color:#fff;font:inherit;cursor:pointer}
 button.g{background:#e8ecef;color:#222}
 .pv{flex:2 1 520px}
-#inv{background:#fff;padding:34px 38px;border-radius:6px;box-shadow:0 1px 6px #0003;min-height:700px}
-.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #075E54;padding-bottom:14px}
-.logo{display:flex;align-items:center;gap:10px}.lg{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,#075E54,#25D366);color:#fff;font-weight:700;font-size:26px;display:flex;align-items:center;justify-content:center}
-.co{font-size:22px;font-weight:700;color:#075E54}.mut{color:#566;font-size:12px;line-height:1.7}
-.ttl{text-align:left;font-size:26px;font-weight:700;color:#075E54}
-.meta{display:flex;justify-content:space-between;margin:18px 0;gap:16px}.box{flex:1;font-size:13px;line-height:1.8}.box b{color:#075E54}
-table{width:100%;border-collapse:collapse;font-size:13px}th{background:#075E54;color:#fff;padding:8px;text-align:right}td{padding:8px;border-bottom:1px solid #e3e8ec}
-.num{text-align:left;white-space:nowrap}.tot{margin:14px 0 0 auto;width:260px;font-size:14px}.tot div{display:flex;justify-content:space-between;padding:6px 0}.tot .gt{border-top:2px solid #075E54;font-weight:700;font-size:16px;color:#075E54}
-.nt{margin-top:22px;font-size:12px;line-height:1.8;border-top:1px dashed #cbd;padding-top:10px}
-.sg{display:flex;justify-content:space-between;margin-top:46px;font-size:12px;color:#566}.sg div{width:40%;border-top:1px solid #889;padding-top:6px;text-align:center}
-@media print{body{background:#fff}.form,.noprint{display:none!important}.wrap{padding:0;display:block}#inv{box-shadow:none;padding:0}}
+#inv{background:#fff;border-radius:4px;box-shadow:0 2px 12px #0004;min-height:760px;position:relative;overflow:hidden;border:1px solid #c9a24a}
+#inv:before{content:"";position:absolute;inset:8px;border:1px solid #c9a24a;pointer-events:none;z-index:2}
+#inv:after{content:"ص";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:420px;font-weight:700;color:#c9a24a;opacity:.045;pointer-events:none;font-family:Georgia,serif}
+.band{background:#0b1f3a;color:#fff;padding:30px 40px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:4px solid #c9a24a;position:relative;z-index:1}
+.logo{display:flex;align-items:center;gap:14px}
+.lg{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#f3dc99,#c9a24a 60%,#8a6a22);color:#0b1f3a;font-weight:700;font-size:36px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;box-shadow:0 0 0 3px #0b1f3a,0 0 0 4px #c9a24a}
+.co{font-size:26px;font-weight:700;color:#f3dc99}.en{font-family:Georgia,serif;letter-spacing:3px;font-size:12px;color:#d9c07a;text-transform:uppercase}
+.ttl{text-align:left;font-family:Georgia,serif;font-size:30px;letter-spacing:4px;color:#f3dc99;line-height:1.1}.ttl span{display:block;font-size:17px;letter-spacing:0;font-family:Tahoma,sans-serif;color:#fff;margin-top:4px}
+.body{padding:26px 40px 80px;position:relative;z-index:1}
+.mut{color:#d6d9e0;font-size:11.5px;line-height:1.8;margin-top:6px}
+.meta{display:flex;justify-content:space-between;margin:0 0 22px;gap:18px}
+.box{flex:1;font-size:13px;line-height:1.9;border:1px solid #e6d9b3;border-top:3px solid #c9a24a;padding:10px 14px;background:#fffdf7}.box b{color:#0b1f3a}.lb{font-size:11px;color:#8a6a22;letter-spacing:1px;display:block;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:#0b1f3a;color:#f3dc99;padding:10px 8px;text-align:right;font-weight:600;border-bottom:2px solid #c9a24a}td{padding:10px 8px;border-bottom:1px solid #eee3c4}tr:nth-child(even) td{background:#fffdf7}
+.num{text-align:left;white-space:nowrap}
+.tot{margin:18px 0 0 auto;width:290px;font-size:14px}.tot .gt{display:flex;justify-content:space-between;padding:12px 14px;background:#0b1f3a;color:#f3dc99;font-weight:700;font-size:17px;border-top:3px solid #c9a24a}
+.nt{margin-top:26px;font-size:12px;line-height:1.9;color:#334;border-top:1px solid #c9a24a;padding-top:10px}
+.sg{display:flex;justify-content:space-between;margin-top:54px;font-size:12px;color:#556}.sg div{width:36%;border-top:1px solid #0b1f3a;padding-top:6px;text-align:center}
+.ft{position:absolute;bottom:0;left:0;right:0;background:#0b1f3a;color:#d9c07a;text-align:center;font-size:11px;padding:11px;border-top:3px solid #c9a24a;z-index:1;letter-spacing:1px}
+@media print{body{background:#fff}.form,.noprint{display:none!important}.wrap{padding:0;display:block}#inv{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body><div class="wrap">
 <div class="form noprint"><h2>مريم - فواتير صرح الويب</h2><small>فاتورة عادية بدون ضريبة. الحقول الفاضية ما تطلع بالفاتورة.</small>
 <label>رقم الفاتورة (تلقائي)</label><input id="no">
@@ -44,12 +52,12 @@ function nextNo(){var n=(parseInt(localStorage.getItem('swn')||'0',10)||0)+1;ret
 function newInv(){localStorage.setItem('swn',String((parseInt(localStorage.getItem('swn')||'0',10)||0)+1));$('no').value=nextNo();$('cn').value='';$('ca').value='';$('its').innerHTML='';addIt();draw()}
 function money(x){return x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function draw(){var rows='',tot=0,its=$('its').children;for(var i=0;i<its.length;i++){var v=its[i].querySelectorAll('input'),d=v[0].value,q=parseFloat(v[1].value)||0,p=parseFloat(v[2].value)||0;if(!d&&!p)continue;var t=q*p;tot+=t;rows+='<tr><td>'+(i+1)+'</td><td>'+esc(d)+'</td><td class="num">'+q+'</td><td class="num">'+money(p)+'</td><td class="num">'+money(t)+'</td></tr>'}
-var h='<div class="hd"><div class="logo"><div class="lg">ص</div><div><div class="co">صرح الويب</div><div class="mut">Sarh Web<br>مارينا دبي، دبي، الإمارات العربية المتحدة<br>'+esc($('ph').value)+(($('lic').value)?'<br>رخصة تجارية: '+esc($('lic').value):'')+'</div></div></div><div class="ttl">فاتورة<br><span style="font-size:14px;font-weight:400">Invoice</span></div></div>';
-h+='<div class="meta"><div class="box"><b>إلى / Bill to</b><br>'+esc($('cn').value||'-')+'<br>'+esc($('ca').value)+'</div><div class="box"><b>رقم الفاتورة:</b> '+esc($('no').value)+'<br><b>التاريخ:</b> '+esc($('dt').value)+'<br><b>العملة:</b> درهم إماراتي (AED)</div></div>';
-h+='<table><tr><th>#</th><th>الوصف</th><th>الكمية</th><th>السعر</th><th>المبلغ</th></tr>'+(rows||'<tr><td colspan="5" style="color:#889">أضف بندا</td></tr>')+'</table>';
-h+='<div class="tot"><div class="gt"><span>الإجمالي</span><span>AED '+money(tot)+'</span></div></div>';
-h+='<div class="nt">'+(($('bank').value)?'<b>بيانات الدفع:</b><br>'+esc($('bank').value).replace(/\n/g,'<br>')+'<br>':'')+(($('nt').value)?esc($('nt').value).replace(/\n/g,'<br>')+'<br>':'')+'هذه فاتورة عادية، المنشأة غير مسجلة بضريبة القيمة المضافة ولا تتضمن ضريبة.</div>';
-h+='<div class="sg"><div>'+esc($('sgn').value||'التوقيع / الختم')+'</div><div>استلام العميل</div></div>';
+var h='<div class="band"><div class="logo"><div class="lg">ص</div><div><div class="co">صرح الويب</div><div class="en">Sarh Web</div></div></div><div class="ttl">INVOICE<span>فاتورة</span></div></div><div class="body">';
+h+='<div class="meta"><div class="box"><span class="lb">من / FROM</span><b>صرح الويب</b><br>مارينا دبي، دبي، الإمارات<br>'+esc($('ph').value)+(($('lic').value)?'<br>رخصة تجارية / Trade Licence: '+esc($('lic').value):'')+'</div><div class="box"><span class="lb">إلى / BILL TO</span><b>'+esc($('cn').value||'-')+'</b><br>'+esc($('ca').value)+'</div><div class="box"><span class="lb">التفاصيل / DETAILS</span>رقم الفاتورة: <b>'+esc($('no').value)+'</b><br>التاريخ: <b>'+esc($('dt').value)+'</b><br>العملة: AED</div></div>';
+h+='<table><tr><th>#</th><th>الوصف / Description</th><th>الكمية / Qty</th><th>السعر / Price</th><th>المبلغ / Amount</th></tr>'+(rows||'<tr><td colspan="5" style="color:#889">أضف بندا</td></tr>')+'</table>';
+h+='<div class="tot"><div class="gt"><span>الإجمالي / Total</span><span>AED '+money(tot)+'</span></div></div>';
+h+='<div class="nt">'+(($('bank').value)?'<b>بيانات الدفع / Payment:</b><br>'+esc($('bank').value).replace(/\n/g,'<br>')+'<br>':'')+(($('nt').value)?esc($('nt').value).replace(/\n/g,'<br>')+'<br>':'')+'فاتورة عادية: المنشأة غير مسجلة بضريبة القيمة المضافة. / Invoice issued without VAT.</div>';
+h+='<div class="sg"><div>'+esc($('sgn').value||'التوقيع والختم / Signature & Stamp')+'</div><div>استلام العميل / Received by</div></div></div><div class="ft">SARH WEB &nbsp;|&nbsp; صرح الويب &nbsp;|&nbsp; DUBAI MARINA, UAE &nbsp;|&nbsp; '+esc($('ph').value)+'</div>';
 $('inv').innerHTML=h}
 document.querySelectorAll('.form input,.form textarea').forEach(function(e){e.oninput=draw});
 $('dt').value=new Date().toISOString().slice(0,10);$('no').value=nextNo();
