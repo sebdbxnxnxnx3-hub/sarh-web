@@ -1,0 +1,57 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>فواتير صرح الويب</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Segoe UI,Arial,sans-serif;background:#eef1f4;color:#17202a}
+.wrap{display:flex;flex-wrap:wrap;gap:16px;padding:14px;max-width:1200px;margin:auto}
+.form{flex:1 1 320px;background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 4px #0002}
+.form h2{margin:0 0 4px;font-size:18px;color:#075E54}.form small{color:#667}
+label{display:block;font-size:12px;margin:8px 0 2px;color:#445}
+input,textarea{width:100%;padding:8px;border:1px solid #cfd6dd;border-radius:8px;font:inherit;font-size:14px}
+.it{display:grid;grid-template-columns:3fr 1fr 1.4fr auto;gap:6px;margin-top:6px}
+button{padding:9px 14px;border:0;border-radius:8px;background:#075E54;color:#fff;font:inherit;cursor:pointer}
+button.g{background:#e8ecef;color:#222}
+.pv{flex:2 1 520px}
+#inv{background:#fff;padding:34px 38px;border-radius:6px;box-shadow:0 1px 6px #0003;min-height:700px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #075E54;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px}.lg{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,#075E54,#25D366);color:#fff;font-weight:700;font-size:26px;display:flex;align-items:center;justify-content:center}
+.co{font-size:22px;font-weight:700;color:#075E54}.mut{color:#566;font-size:12px;line-height:1.7}
+.ttl{text-align:left;font-size:26px;font-weight:700;color:#075E54}
+.meta{display:flex;justify-content:space-between;margin:18px 0;gap:16px}.box{flex:1;font-size:13px;line-height:1.8}.box b{color:#075E54}
+table{width:100%;border-collapse:collapse;font-size:13px}th{background:#075E54;color:#fff;padding:8px;text-align:right}td{padding:8px;border-bottom:1px solid #e3e8ec}
+.num{text-align:left;white-space:nowrap}.tot{margin:14px 0 0 auto;width:260px;font-size:14px}.tot div{display:flex;justify-content:space-between;padding:6px 0}.tot .gt{border-top:2px solid #075E54;font-weight:700;font-size:16px;color:#075E54}
+.nt{margin-top:22px;font-size:12px;line-height:1.8;border-top:1px dashed #cbd;padding-top:10px}
+.sg{display:flex;justify-content:space-between;margin-top:46px;font-size:12px;color:#566}.sg div{width:40%;border-top:1px solid #889;padding-top:6px;text-align:center}
+@media print{body{background:#fff}.form,.noprint{display:none!important}.wrap{padding:0;display:block}#inv{box-shadow:none;padding:0}}
+</style></head><body><div class="wrap">
+<div class="form noprint"><h2>مريم - فواتير صرح الويب</h2><small>فاتورة عادية بدون ضريبة. الحقول الفاضية ما تطلع بالفاتورة.</small>
+<label>رقم الفاتورة (تلقائي)</label><input id="no">
+<label>التاريخ</label><input id="dt" type="date">
+<label>اسم العميل</label><input id="cn" placeholder="اسم العميل أو شركته">
+<label>عنوان / تلفون العميل (اختياري)</label><input id="ca">
+<label>البنود</label><div id="its"></div><button class="g" onclick="addIt()" style="margin-top:6px">+ بند</button>
+<label>رخصة تجارية (اختياري، فاضي لين ترسله)</label><input id="lic">
+<label>بيانات الدفع: بنك / IBAN (اختياري)</label><textarea id="bank" rows="2"></textarea>
+<label>ملاحظات</label><textarea id="nt" rows="2">الدفع خلال 7 أيام من تاريخ الفاتورة. شكرا لتعاملكم معنا.</textarea>
+<label>تلفون الشركة</label><input id="ph" value="+971 56 445 2599">
+<label>اسم الموقّع (اختياري)</label><input id="sgn">
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="window.print()">طباعة / حفظ PDF</button><button class="g" onclick="newInv()">فاتورة جديدة</button></div>
+<div style="font-size:11px;color:#667;margin-top:8px">رقم الفاتورة يزيد تلقائيا من هذا الجهاز. ما في بيانات تنحفظ بسيرفر.</div></div>
+<div class="pv"><div id="inv"></div></div></div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function addIt(d,q,p){var r=document.createElement('div');r.className='it';r.innerHTML='<input placeholder="الوصف" value="'+esc(d||'')+'"><input type="number" min="0" step="any" value="'+(q||1)+'"><input type="number" min="0" step="any" placeholder="السعر" value="'+(p||'')+'"><button class="g" onclick="this.parentNode.remove();draw()">x</button>';r.oninput=draw;$('its').appendChild(r);draw()}
+function nextNo(){var n=(parseInt(localStorage.getItem('swn')||'0',10)||0)+1;return 'SW-'+new Date().getFullYear()+'-'+String(n).padStart(3,'0')}
+function newInv(){localStorage.setItem('swn',String((parseInt(localStorage.getItem('swn')||'0',10)||0)+1));$('no').value=nextNo();$('cn').value='';$('ca').value='';$('its').innerHTML='';addIt();draw()}
+function money(x){return x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function draw(){var rows='',tot=0,its=$('its').children;for(var i=0;i<its.length;i++){var v=its[i].querySelectorAll('input'),d=v[0].value,q=parseFloat(v[1].value)||0,p=parseFloat(v[2].value)||0;if(!d&&!p)continue;var t=q*p;tot+=t;rows+='<tr><td>'+(i+1)+'</td><td>'+esc(d)+'</td><td class="num">'+q+'</td><td class="num">'+money(p)+'</td><td class="num">'+money(t)+'</td></tr>'}
+var h='<div class="hd"><div class="logo"><div class="lg">ص</div><div><div class="co">صرح الويب</div><div class="mut">Sarh Web<br>مارينا دبي، دبي، الإمارات العربية المتحدة<br>'+esc($('ph').value)+(($('lic').value)?'<br>رخصة تجارية: '+esc($('lic').value):'')+'</div></div></div><div class="ttl">فاتورة<br><span style="font-size:14px;font-weight:400">Invoice</span></div></div>';
+h+='<div class="meta"><div class="box"><b>إلى / Bill to</b><br>'+esc($('cn').value||'-')+'<br>'+esc($('ca').value)+'</div><div class="box"><b>رقم الفاتورة:</b> '+esc($('no').value)+'<br><b>التاريخ:</b> '+esc($('dt').value)+'<br><b>العملة:</b> درهم إماراتي (AED)</div></div>';
+h+='<table><tr><th>#</th><th>الوصف</th><th>الكمية</th><th>السعر</th><th>المبلغ</th></tr>'+(rows||'<tr><td colspan="5" style="color:#889">أضف بندا</td></tr>')+'</table>';
+h+='<div class="tot"><div class="gt"><span>الإجمالي</span><span>AED '+money(tot)+'</span></div></div>';
+h+='<div class="nt">'+(($('bank').value)?'<b>بيانات الدفع:</b><br>'+esc($('bank').value).replace(/\n/g,'<br>')+'<br>':'')+(($('nt').value)?esc($('nt').value).replace(/\n/g,'<br>')+'<br>':'')+'هذه فاتورة عادية، المنشأة غير مسجلة بضريبة القيمة المضافة ولا تتضمن ضريبة.</div>';
+h+='<div class="sg"><div>'+esc($('sgn').value||'التوقيع / الختم')+'</div><div>استلام العميل</div></div>';
+$('inv').innerHTML=h}
+document.querySelectorAll('.form input,.form textarea').forEach(function(e){e.oninput=draw});
+$('dt').value=new Date().toISOString().slice(0,10);$('no').value=nextNo();
+addIt('تصميم موقع إلكتروني',1,1500);addIt('استضافة سنة',1,300);
+</script></body></html>
