@@ -81,7 +81,7 @@ if(m.a||m.v){var v=document.createElement('div');v.className='vn';var b=document
 if(m.i){var im=document.createElement('img');im.src=m.i;im.style.cssText='width:100%;max-width:300px;border-radius:8px;margin-top:6px;display:block;background:#eee;min-height:90px';im.onclick=function(){window.open(m.i,'_blank');};d.appendChild(im);}
 var ts=document.createElement('div');ts.className='ts';ts.textContent=hhmm(m.ts);d.appendChild(ts);$('msgs').appendChild(d);$('msgs').scrollTop=$('msgs').scrollHeight;return d;}
 function draw(){$('msgs').innerHTML='';(chats[cur]||[]).forEach(bubble);}
-function openChat(k){cur=k;q=[];mkAv($('hav'),k);$('hnm').textContent=nameOf(k);$('hsb').textContent=k==='room'?'اكتب "الكل ..." ليردوا كلهم، أو اذكر اسم موظف':'موظف ذكاء اصطناعي · '+E.filter(function(e){return e[0]===k;})[0][3];$('home').style.display='none';$('chat').style.display='flex';draw();$('callb').style.display=k==='room'?'none':'block';}
+function openChat(k){cur=k;q=[];mkAv($('hav'),k);$('hnm').textContent=nameOf(k);$('hsb').textContent=k==='room'?'اكتب "الكل ..." ليردوا كلهم، أو اذكر اسم موظف':'موظف ذكاء اصطناعي · '+E.filter(function(e){return e[0]===k;})[0][3];$('home').style.display='none';$('chat').style.display='flex';draw();$('callb').style.display='block';}
 $('back').onclick=function(){cur=null;$('chat').style.display='none';$('home').style.display='flex';renderList();};
 function stopAudio(){if(curAudio){try{curAudio.pause();}catch(x){}curAudio=null;}}
 function playOne(b64){stopAudio();q=[];playing=false;try{curAudio=new Audio('data:audio/mpeg;base64,'+b64);curAudio.play().catch(function(){});}catch(x){}}
@@ -89,12 +89,12 @@ function playNext(){if(playing||!q.length)return;playing=true;var a=new Audio('d
 function call(body){return fetch(BASE+'/webhook/chat-send?k='+encodeURIComponent(K),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();});}
 function callR(body,pre){return new Promise(function(r){setTimeout(r,pre||0);}).then(function(){return call(body);}).then(function(j){if(j&&j.reply)return j;return new Promise(function(r){setTimeout(r,4000);}).then(function(){return call(body);});});}
 function push(c,m){m.ts=Date.now();(chats[c]=chats[c]||[]).push(m);persist(c);return m;}
-function addressed(x){if(/(^|\s)(الكل|كلكم|جميعا|جميعاً|الجميع|يا شباب|يا جماعة)/.test(x))return E.map(function(e){return e[0];});var o=[];Object.keys(NM).forEach(function(k){if(k!=='default'&&x.indexOf(NM[k])>=0)o.push(k);});if(x.indexOf('المديرة')>=0||!o.length)o.unshift('default');return o.slice(0,3);}
+function addressed(x,v){if(/(^|\s)(الكل|كلكم|جميعا|جميعاً|الجميع|يا شباب|يا جماعة)/.test(x)){if(!v)return E.map(function(e){return e[0];});var seen={},o2=[];E.forEach(function(e){if(!seen[e[2]]){seen[e[2]]=1;o2.push(e[0]);}});return o2;}var o=[];Object.keys(NM).forEach(function(k){if(k!=='default'&&x.indexOf(NM[k])>=0)o.push(k);});if(x.indexOf('المديرة')>=0||!o.length)o.unshift('default');return o.slice(0,3);}
 function roomHist(k,c){return (chats.room||[]).filter(function(m){return !(m.r==='u'&&m.t===c);}).slice(-12).map(function(m){if(m.r==='u')return {r:'u',t:m.t};if(m.k===k)return {r:'b',t:m.t};return {r:'u',t:'(زميلك '+m.w+' قال): '+m.t};});}
 function hist(c){return (chats[c]||[]).slice(-12).map(function(m){return {r:m.r==='u'?'u':'b',t:m.t};});}
 function onReply(c,m,j){if(j&&j.audio){m.a=j.audio;m.v=true;}persist(c);if(cur===c){draw();}if(j&&j.audio){q.push(j.audio);playNext();}}
 function deliver(c,body,hooks){hooks=hooks||{};
-if(c==='room'){var run=function(x,voice){var um=push('room',{r:'u',t:x,v:!!voice});if(cur==='room')draw();var tg=addressed(x),p=Promise.resolve();tg.forEach(function(k){p=p.then(function(){$('st').textContent=NM[k]+' يكتب...';return callR({emp:k,msg:(tg.length>3?x+' (رد بجملة وحدة قصيرة)':x),voice:voice,room:true,hist:roomHist(k,x)},tg.length>3?900:0).then(function(j){var a=(j&&j.reply)||'ما وصلني رد';var m=push('room',{r:'b',t:a,k:k,w:NM[k]});onReply('room',m,j);}).catch(function(){var m=push('room',{r:'b',t:'صار خطأ بالاتصال',k:k,w:NM[k]});if(cur==='room')draw();});});});return p.then(function(){$('st').textContent='';});};
+if(c==='room'){var run=function(x,voice){var um=push('room',{r:'u',t:x,v:!!voice});if(cur==='room')draw();var tg=addressed(x,voice),p=Promise.resolve();tg.forEach(function(k){p=p.then(function(){$('st').textContent=NM[k]+' يكتب...';return callR({emp:k,msg:(tg.length>3?x+' (رد بجملة وحدة قصيرة)':x),voice:voice,room:true,hist:roomHist(k,x)},tg.length>3?900:0).then(function(j){var a=(j&&j.reply)||'ما وصلني رد';var m=push('room',{r:'b',t:a,k:k,w:NM[k]});onReply('room',m,j);}).catch(function(){var m=push('room',{r:'b',t:'صار خطأ بالاتصال',k:k,w:NM[k]});if(cur==='room')draw();});});});return p.then(function(){$('st').textContent='';});};
 if(body.audio){return call({emp:'default',audio:body.audio,mime:body.mime,sttonly:true,hist:[]}).then(function(j){var x=(j&&j.heard)||'';if(!x){$('st').textContent='ما سمعت شي واضح';return;}return run(x,true);});}
 return run(body.msg,false);}
 var h=hist(c);var shown=false;$('st').textContent=NM[c]+' يكتب...';
@@ -126,7 +126,7 @@ holdBind(rb,chatAudio);rb.addEventListener('click',function(){if($('t').value.tr
 fileBind($('fi'),chatAudio);
 function callAudio(b64,mime){$('cst').textContent='جاري الرد...';sendBody({audio:b64,mime:mime},{reply:function(a,j){$('crp').textContent=a;$('cst').textContent='اضغط باستمرار وتكلم';}});}
 holdBind($('hold'),callAudio);fileBind($('cfi'),callAudio);
-$('callb').onclick=function(){if(!cur||cur==='room')return;inCall=true;mkAv($('cav'),cur);$('cnm').textContent=nameOf(cur);$('crp').textContent='';$('cst').textContent='اضغط باستمرار على الزر وتكلم';$('call').style.display='flex';};
+$('callb').onclick=function(){if(!cur)return;inCall=true;mkAv($('cav'),cur);$('cnm').textContent=nameOf(cur);$('crp').textContent='';$('cst').textContent='اضغط باستمرار على الزر وتكلم';$('call').style.display='flex';};
 $('end').onclick=function(){inCall=false;stopAudio();q=[];$('call').style.display='none';draw();};
 
 var bT=null,bData=null,bFrame=false;
