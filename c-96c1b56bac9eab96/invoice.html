@@ -38,7 +38,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th{background:#0b1f3a;c
 <label>البنود</label><div id="its"></div><button class="g" onclick="addIt()" style="margin-top:6px">+ بند</button>
 <label>رخصة تجارية (اختياري، فاضي لين ترسله)</label><input id="lic">
 <label>بيانات الدفع: بنك / IBAN (اختياري)</label><textarea id="bank" rows="2"></textarea>
-<label>ملاحظات</label><textarea id="nt" rows="2">الدفع خلال 7 أيام من تاريخ الفاتورة. شكرا لتعاملكم معنا.</textarea>
+<label>دفعة مقدمة % (الباقي عند التسليم، 0 = بدون جدول دفعات)</label><input id="adv" type="number" min="0" max="100" value="50">
+<label>ملاحظات</label><textarea id="nt" rows="2">شكرا لتعاملكم معنا.</textarea>
 <label>تلفون الشركة</label><input id="ph" value="+971 56 445 2599">
 <label>اسم الموقّع (اختياري)</label><input id="sgn">
 <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button onclick="window.print()">طباعة / حفظ PDF</button><button class="g" onclick="newInv()">فاتورة جديدة</button></div>
@@ -52,11 +53,12 @@ function nextNo(){var n=(parseInt(localStorage.getItem('swn')||'0',10)||0)+1;ret
 function newInv(){localStorage.setItem('swn',String((parseInt(localStorage.getItem('swn')||'0',10)||0)+1));$('no').value=nextNo();$('cn').value='';$('ca').value='';$('its').innerHTML='';addIt();draw()}
 function money(x){return x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function draw(){var rows='',tot=0,its=$('its').children;for(var i=0;i<its.length;i++){var v=its[i].querySelectorAll('input'),d=v[0].value,q=parseFloat(v[1].value)||0,p=parseFloat(v[2].value)||0;if(!d&&!p)continue;var t=q*p;tot+=t;rows+='<tr><td>'+(i+1)+'</td><td>'+esc(d)+'</td><td class="num">'+q+'</td><td class="num">'+money(p)+'</td><td class="num">'+money(t)+'</td></tr>'}
-var h='<div class="band"><div class="logo"><div class="lg">ص</div><div><div class="co">صرح الويب</div><div class="en">Sarh Web</div></div></div><div class="ttl">INVOICE<span>فاتورة</span></div></div><div class="body">';
+var h='<div class="band"><div class="logo"><div class="lg">ص</div><div><div class="co">صرح الويب</div><div class="en">Sarh Web</div><div style="font-size:11.5px;color:#fff;margin-top:5px">تصميم وتطوير المواقع والحلول الرقمية</div></div></div><div class="ttl" style="font-size:21px">OFFICIAL INVOICE<span>فاتورة رسمية</span></div></div><div class="body">';
 h+='<div class="meta"><div class="box"><span class="lb">من / FROM</span><b>صرح الويب</b><br>مارينا دبي، دبي، الإمارات<br>'+esc($('ph').value)+(($('lic').value)?'<br>رخصة تجارية / Trade Licence: '+esc($('lic').value):'')+'</div><div class="box"><span class="lb">إلى / BILL TO</span><b>'+esc($('cn').value||'-')+'</b><br>'+esc($('ca').value)+'</div><div class="box"><span class="lb">التفاصيل / DETAILS</span>رقم الفاتورة: <b>'+esc($('no').value)+'</b><br>التاريخ: <b>'+esc($('dt').value)+'</b><br>العملة: AED</div></div>';
 h+='<table><tr><th>#</th><th>الوصف / Description</th><th>الكمية / Qty</th><th>السعر / Price</th><th>المبلغ / Amount</th></tr>'+(rows||'<tr><td colspan="5" style="color:#889">أضف بندا</td></tr>')+'</table>';
 h+='<div class="tot"><div class="gt"><span>الإجمالي / Total</span><span>AED '+money(tot)+'</span></div></div>';
-h+='<div class="nt">'+(($('bank').value)?'<b>بيانات الدفع / Payment:</b><br>'+esc($('bank').value).replace(/\n/g,'<br>')+'<br>':'')+(($('nt').value)?esc($('nt').value).replace(/\n/g,'<br>')+'<br>':'')+'فاتورة عادية: المنشأة غير مسجلة بضريبة القيمة المضافة. / Invoice issued without VAT.</div>';
+var ad=Math.round(tot*(parseFloat($('adv').value)||0))/100,pt='';if(ad>0&&ad<=tot&&tot>0){pt='<b>شروط الدفع / Payment Terms:</b><br>- '+$('adv').value+'% دفعة مقدمة عند اعتماد المشروع: AED '+money(ad)+'<br>- '+(100-(parseFloat($('adv').value)||0))+'% الدفعة المتبقية عند التسليم النهائي: AED '+money(tot-ad)+'<br>';}
+h+='<div class="nt">'+pt+(($('bank').value)?'<b>بيانات الدفع / Payment:</b><br>'+esc($('bank').value).replace(/\n/g,'<br>')+'<br>':'')+(($('nt').value)?esc($('nt').value).replace(/\n/g,'<br>')+'<br>':'')+'فاتورة عادية: المنشأة غير مسجلة بضريبة القيمة المضافة. / Invoice issued without VAT.</div>';
 h+='<div class="sg"><div>'+esc($('sgn').value||'التوقيع والختم / Signature & Stamp')+'</div><div>استلام العميل / Received by</div></div></div><div class="ft">SARH WEB &nbsp;|&nbsp; صرح الويب &nbsp;|&nbsp; DUBAI MARINA, UAE &nbsp;|&nbsp; '+esc($('ph').value)+'</div>';
 $('inv').innerHTML=h}
 document.querySelectorAll('.form input,.form textarea').forEach(function(e){e.oninput=draw});
